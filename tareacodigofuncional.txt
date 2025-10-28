@@ -1,0 +1,30 @@
+import findspark
+findspark.init()  # inicializa SPARK_HOME y Java
+
+from pyspark.sql import SparkSession, functions as F
+
+spark = SparkSession.builder \
+    .appName("Tarea3") \
+    .master("local[*]") \
+    .getOrCreate()
+
+# Tu código de lectura CSV y DataFrames
+file_path = "hdfs://bigdata:9000/Tarea3/rows.csv"
+df = spark.read.format('csv').option('header','true').option('inferSchema','true').load(file_path)
+
+df.printSchema()
+df.show()
+df.summary().show()
+
+# Filtrar y ordenar
+dias = df.filter(F.col('VALOR') > 5000).select('VALOR','VIGENCIADESDE','VIGENCIAHASTA')
+dias.show()
+sorted_df = df.sort(F.col("VALOR").desc())
+sorted_df.show()
+
+# Vista temporal para SQL/DataFrame UI
+df.createOrReplaceTempView("mi_tabla")
+spark.sql("SELECT VALOR, VIGENCIADESDE, VIGENCIAHASTA FROM mi_tabla WHERE VALOR > 5000").show()
+
+# Mantener la sesión viva para inspeccionar Spark UI
+input("Presiona Enter para cerrar Spark...")

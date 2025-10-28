@@ -1,0 +1,45 @@
+      
+import csv
+import json
+import time
+import random
+from kafka import KafkaProducer
+
+# Archivo CSV real
+CSV_FILE = '/home/vboxuser/covid.csv'
+
+# Inicializa el productor Kafka
+producer = KafkaProducer(
+    bootstrap_servers=['localhost:9092'],
+    value_serializer=lambda v: json.dumps(v).encode('utf-8')
+
+
+
+  # Lee el archivo y envía registros aleatorios como si fueran datos en tiempo re>
+with open(CSV_FILE, newline='', encoding='utf-8') as csvfile:
+    reader = csv.DictReader(csvfile)
+    rows = list(reader)
+
+    while True:
+        # Selecciona una fila al azar
+        fila = random.choice(rows)
+        mensaje = {
+            'fecha_reporte_web': fila.get('fecha_reporte_web'),
+            'id_de_caso': fila.get('id_de_caso'),
+            'fecha_de_notificacion': fila.get('fecha_de_notificaci_n'),
+            'departamento': fila.get('departamento_nom'),
+            'ciudad': fila.get('ciudad_municipio_nom'),
+            'edad': fila.get('edad'),
+            'sexo': fila.get('sexo'),
+            'fuente_tipo_contagio': fila.get('fuente_tipo_contagio'),
+            'estado': fila.get('estado'),
+            'pais_viajo_1_nom': fila.get('pais_viajo_1_nom'),
+            'recuperado': fila.get('recuperado')
+
+
+        # Envía el mensaje al tópico 'covid_data'
+        producer.send('covid_data', value=mensaje)
+        print(f"✅ Enviado: {mensaje}")
+
+        # Espera medio segundo antes de enviar el siguiente
+        time.sleep(0.5)
